@@ -8,7 +8,7 @@ const destroy = util.promisify(cloudinary.uploader.destroy)
 
 var cervezasModel = require('../../models/cervezasModel')
 
-//para listar novedades
+//para listar cervezas
 
 router.get('/', async function (req, res, next) {
 
@@ -51,11 +51,11 @@ router.post("/agregar", async (req, res, next) => {
 
     var imagen = '';
     if (req.files && Object.keys(req.files).length > 0) {
-      imagen = req.files.imagen;
-      img_id = (await uploader(imagen.tempFilePath)).public_id;
+      imagenID = req.files.imagen;
+      imagen = (await uploader(imagenID.tempFilePath)).public_id;
     }
 
-    if (req.body.titulo != "" && req.body.subtitulo != "" && req.body.cuerpo != "") {
+    if (req.body.nombre != "" && req.body.descripcion != "" && req.body.proceso != "") {
 
       await cervezasModel.insertCervezas({ ...req.body, imagen });
 
@@ -71,26 +71,26 @@ router.post("/agregar", async (req, res, next) => {
     console.log(error)
     res.render("admin/agregar", {
       layout: "admin/layout",
-      error: true, message: "No se cargo la novedad"
+      error: true, message: "No se cargo la cerveza"
     });
   }
 });
 
-//para eliminar una novedad by id
+//para eliminar una cerveza by id
 
 router.get("/eliminar/:id", async (req, res, next) => {
   var id = req.params.id;
 
-  let novedad = await novedadesModel.getCervezasById(id);
+  let cervezas = await cervezasModel.getCervezasById(id);
   if (cervezas.imagen) {
-    await (destroy(novedad.img_id)); //eliminar imagen al eliminar novedad
+    await (destroy(cervezas.imagen)); //eliminar imagen al eliminar cerveza
   }
 
   await cervezasModel.deleteCervezasById(id);
   res.redirect("/admin/cervezas")
 });
 
-//para modificar novedad by id
+//para modificar cerveza by id
 
 router.get("/modificar/:id", async (req, res, next) => {
   let id = req.params.id;
@@ -126,7 +126,7 @@ router.post('/modificar', async (req, res, next) => {
       titulo: req.body.titulo,
       subtitulo: req.body.subtitulo,
       cuerpo: req.body.cuerpo,
-      imagen
+      img_id
     }
     await cervezasModel.modificarCervezasById(obj, req.body.id);
     res.redirect('/admin/cervezas');
@@ -135,7 +135,7 @@ router.post('/modificar', async (req, res, next) => {
     console.log(error)
     res.render('admin/modificar', {
       layout: 'admin/layout',
-      error: true, message: 'No se modifico la novedad'
+      error: true, message: 'No se modifico la cerveza'
     })
   }
 });
